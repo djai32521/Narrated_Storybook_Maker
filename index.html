@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 낭독 동화책 메이커 — Google AI Studio(Gemini)로 만든 그림책·오디오북 생성기</title>
+<meta name="description" content="주인공과 주제만 고르면 Gemini가 그림 동화책을 쓰고, 페이지마다 삽화를 그리고, 다정한 목소리로 낭독해 주는 무료 웹앱. 이미지 모델 없이도 장면 일러스트, 브라우저 TTS·Gemini TTS 지원. 한국어/영어.">
+<meta name="keywords" content="AI 동화책, 동화 만들기, 그림책 만들기, 오디오북, 낭독, 잠자리 동화, TTS, Google AI Studio, Gemini API, Gemini TTS, AI storybook, bedtime story generator">
+<link rel="canonical" href="https://djai32521.github.io/Narrated_Storybook_Maker/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI 낭독 동화책 메이커 — Gemini 그림책 & 오디오북">
+<meta property="og:description" content="주인공과 주제만 고르면 그림 동화책이 완성되고 소리 내어 읽어 줍니다. 무료, 설치 없음.">
+<meta property="og:url" content="https://djai32521.github.io/Narrated_Storybook_Maker/">
+<meta property="og:image" content="https://djai32521.github.io/Narrated_Storybook_Maker/og.png">
+<meta name="theme-color" content="#7c4dff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"AI 낭독 동화책 메이커 (Narrated Storybook Maker)","url":"https://djai32521.github.io/Narrated_Storybook_Maker/","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":["ko","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"Google AI Studio의 Gemini API로 그림 동화책과 낭독 오디오북을 만드는 웹앱"}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">📖</span><div><b data-i18n="appName"></b><small data-i18n="tagline"></small></div></div>
+  <div class="tools">
+    <button id="langBtn" class="ghost" aria-label="language">EN</button>
+    <button id="keyBtn" class="ghost" data-i18n="apiKey"></button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 data-i18n="heroTitle"></h1>
+    <p data-i18n="heroSub"></p>
+  </section>
+
+  <div class="layout">
+    <section class="card stage">
+      <div class="book" id="book">
+        <div class="pic" id="pic"></div>
+        <div class="txt" id="txt"></div>
+      </div>
+      <div class="ctrl">
+        <div class="row">
+          <button id="prevBtn" class="ghost" data-i18n="prev"></button>
+          <span id="pageNo" class="pageNo"></span>
+          <button id="nextBtn" class="ghost" data-i18n="next"></button>
+        </div>
+        <div class="row">
+          <button id="readBtn" class="primary" data-i18n="read"></button>
+          <label class="chk"><input type="checkbox" id="autoChk" checked><span data-i18n="auto"></span></label>
+        </div>
+      </div>
+      <div class="ctrl sub">
+        <label class="lbl"><span data-i18n="engine"></span><select id="engineSel"></select></label>
+        <label class="lbl" id="voiceWrap"><span data-i18n="voice"></span><select id="voiceSel"></select></label>
+        <label class="lbl"><span data-i18n="speed"></span><select id="rateSel"><option>0.8</option><option selected>0.9</option><option>1</option><option>1.15</option></select></label>
+        <div class="row end grow">
+          <button id="htmlBtn" class="ghost sm" data-i18n="exportHtml"></button>
+          <button id="wavBtn" class="ghost sm" data-i18n="exportWav"></button>
+          <button id="printBtn" class="ghost sm" data-i18n="print"></button>
+        </div>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+
+    <aside>
+      <section class="card">
+        <h3 data-i18n="create"></h3>
+        <form id="makeForm" class="form">
+          <label class="lbl"><span data-i18n="f_name"></span><input id="fName" maxlength="12" autocomplete="off"></label>
+          <label class="lbl"><span data-i18n="f_hero"></span><select id="fHero"></select></label>
+          <label class="lbl"><span data-i18n="f_theme"></span><select id="fTheme"></select></label>
+          <div class="two">
+            <label class="lbl"><span data-i18n="f_age"></span><select id="fAge"></select></label>
+            <label class="lbl"><span data-i18n="f_pages"></span><select id="fPages"><option>4</option><option selected>5</option><option>6</option><option>8</option></select></label>
+          </div>
+          <label class="lbl"><span data-i18n="f_idea"></span><textarea id="fIdea" rows="2" data-ph="ideaPh"></textarea></label>
+          <label class="chk"><input type="checkbox" id="fImg"><span data-i18n="f_img"></span></label>
+          <label class="lbl" id="styleWrap"><span data-i18n="f_style"></span><select id="fStyle"></select></label>
+          <button class="primary big" id="makeBtn" data-i18n="makeBtn"></button>
+          <p id="makeStatus" class="muted small"></p>
+        </form>
+      </section>
+      <section class="card">
+        <h3 data-i18n="shelf"></h3>
+        <div id="shelf" class="shelf"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <span data-i18n="foot"></span>
+  <a href="https://github.com/djai32521/Narrated_Storybook_Maker" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<dialog id="keyDlg">
+  <form method="dialog">
+    <h3 data-i18n="keyTitle"></h3>
+    <p class="muted" data-i18n="keyHelp"></p>
+    <label>API Key<input id="keyIn" type="password" placeholder="AIza..." autocomplete="off"></label>
+    <label><span data-i18n="model"></span><input id="modelIn" placeholder="gemini-2.5-flash"></label>
+    <label><span data-i18n="imgModel"></span><input id="imgModelIn" placeholder="gemini-2.5-flash-image"></label>
+    <div class="two">
+      <label><span data-i18n="ttsModel"></span><input id="ttsModelIn" placeholder="gemini-2.5-flash-preview-tts"></label>
+      <label><span data-i18n="ttsVoice"></span><input id="ttsVoiceIn" placeholder="Kore"></label>
+    </div>
+    <div class="row end"><button value="cancel" class="ghost" data-i18n="cancel"></button><button id="keySave" value="ok" class="primary" data-i18n="save"></button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<script src="i18n.js"></script>
+<script src="art.js"></script>
+<script src="stories.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
